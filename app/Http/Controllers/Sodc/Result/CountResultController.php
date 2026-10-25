@@ -516,8 +516,8 @@ class CountResultController extends Controller
                     'assigned_by' => $userId ?? 1,
                     'status' => 'PENDING',
                     'assigned_at' => now(),
-                    'created_at' => now(),
-                    'updated_at' => now()
+
+
                 ]);
 
                 // Update result status to RECOUNT so it shows as awaiting R3 audit

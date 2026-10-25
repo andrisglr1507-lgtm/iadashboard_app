@@ -287,7 +287,7 @@ class CountController extends Controller
                         'status' => 'COMPLETED',
                         'submitted_at' => now(),
                         'is_final' => true,
-                        'updated_at' => now()
+
                     ]);
             }
         }
