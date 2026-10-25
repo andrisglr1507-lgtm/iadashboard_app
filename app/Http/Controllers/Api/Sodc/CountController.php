@@ -155,7 +155,7 @@ class CountController extends Controller
                 ->where('opname_counts.count_sequence', $targetSequence)
                 ->where('opname_counts.counted_by', '!=', $user->id)
                 ->leftJoin('users', 'opname_counts.counted_by', '=', 'users.id')
-                ->select('users.name as counter_name')
+                ->select('users.full_name as counter_name')
                 ->first();
 
             if ($existingRecountConflict) {
