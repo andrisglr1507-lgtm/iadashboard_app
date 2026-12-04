@@ -39,6 +39,11 @@ class SobOpnameSession extends Model
         return $this->hasMany(SobStockSnapshot::class, 'session_id');
     }
 
+    public function stockAdjustments()
+    {
+        return $this->hasMany(SobStockAdjustment::class, 'session_id');
+    }
+
     public function reconciliations()
     {
         return $this->hasMany(SobReconciliation::class, 'session_id');

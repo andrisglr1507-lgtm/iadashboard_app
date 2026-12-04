@@ -166,6 +166,12 @@ return [
                 'roles' => ['SUPER_ADMIN', 'ADMIN', 'HEAD_OPNAME', 'AUDITOR'],
             ],
             [
+                'title' => 'Penyesuaian Fisik (Cut-Off)',
+                'icon' => 'ri-scales-line',
+                'route' => 'sob.adjustments.index',
+                'roles' => ['SUPER_ADMIN', 'ADMIN', 'HEAD_OPNAME', 'AUDITOR'],
+            ],
+            [
                 'title' => 'Rekonsiliasi Stok Cabang',
                 'icon' => 'ri-file-chart-line',
                 'route' => 'sob.reconciliations.index',

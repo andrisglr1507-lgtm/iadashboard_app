@@ -137,7 +137,10 @@ Route::prefix('sodc')->name('sodc.')->group(function () {
 
     // SOB (Stock Opname Branch) Routes
     Route::prefix('sob')->name('sob.')->group(function () {
-        // Sesi Opname Cabang
+        // Sesi Opname Cabang & Upload Snapshot On-Hand
+        Route::get('sessions/template', [\App\Http\Controllers\Sob\SessionController::class, 'downloadTemplate'])->name('sessions.template');
+        Route::get('sessions/{id}/upload', [\App\Http\Controllers\Sob\SessionController::class, 'uploadPage'])->name('sessions.upload');
+        Route::post('sessions/{id}/upload', [\App\Http\Controllers\Sob\SessionController::class, 'handleUpload'])->name('sessions.upload.submit');
         Route::resource('sessions', \App\Http\Controllers\Sob\SessionController::class);
         Route::post('sessions/{id}/start', [\App\Http\Controllers\Sob\SessionController::class, 'start'])->name('sessions.start');
         Route::post('sessions/{id}/close', [\App\Http\Controllers\Sob\SessionController::class, 'close'])->name('sessions.close');
@@ -155,6 +158,13 @@ Route::prefix('sodc')->name('sodc.')->group(function () {
         // Komparasi Tag (Team A vs Team B)
         Route::get('tag-results', [\App\Http\Controllers\Sob\TagResultController::class, 'index'])->name('tag_results.index');
         Route::post('tag-results/recount', [\App\Http\Controllers\Sob\TagResultController::class, 'inputRecount'])->name('tag_results.recount');
+
+        // Faktor Pengurang & Penambah Fisik (Cut-Off)
+        Route::get('adjustments/template', [\App\Http\Controllers\Sob\AdjustmentController::class, 'downloadTemplate'])->name('adjustments.template');
+        Route::get('adjustments', [\App\Http\Controllers\Sob\AdjustmentController::class, 'index'])->name('adjustments.index');
+        Route::post('adjustments', [\App\Http\Controllers\Sob\AdjustmentController::class, 'store'])->name('adjustments.store');
+        Route::post('adjustments/import', [\App\Http\Controllers\Sob\AdjustmentController::class, 'import'])->name('adjustments.import');
+        Route::delete('adjustments/{id}', [\App\Http\Controllers\Sob\AdjustmentController::class, 'destroy'])->name('adjustments.destroy');
 
         // Rekonsiliasi Stok Cabang
         Route::get('reconciliations', [\App\Http\Controllers\Sob\ReconciliationController::class, 'index'])->name('reconciliations.index');

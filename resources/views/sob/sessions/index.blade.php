@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h4 class="mb-1 text-dark fw-bold"><i class="ri-store-2-line text-primary me-2"></i>Sesi Opname Cabang (SOB)</h4>
-            <p class="text-muted mb-0 small">Kelola event stock opname cabang metode menyisir (Single & Double Team).</p>
+            <p class="text-muted mb-0 small">Kelola event stock opname cabang metode menyisir (Single & Double Team) beserta target produk on-hand (ERP/EDRS).</p>
         </div>
         <button type="button" class="btn btn-primary btn-sm d-flex align-items-center gap-1 shadow-sm" data-bs-toggle="modal" data-bs-target="#createSessionModal">
             <i class="ri-add-line fs-6"></i> Buat Sesi Baru
@@ -31,6 +31,7 @@
                             <th>Cabang</th>
                             <th>Tanggal</th>
                             <th>Mode Hitung</th>
+                            <th>Target SKU (On-Hand)</th>
                             <th>Titik Sisir (Tags)</th>
                             <th>Status</th>
                             <th class="text-end pe-4">Aksi</th>
@@ -38,6 +39,9 @@
                     </thead>
                     <tbody>
                         @forelse($sessions as $session)
+                            @php
+                                $snapshotCount = $session->stock_snapshots_count ?? 0;
+                            @endphp
                             <tr>
                                 <td class="ps-4 fw-bold text-dark font-monospace">{{ $session->session_code }}</td>
                                 <td>
@@ -58,6 +62,19 @@
                                     @endif
                                 </td>
                                 <td>
+                                    <a href="{{ route('sob.sessions.upload', $session->id) }}" class="text-decoration-none" title="Lihat / Upload Target Produk On-Hand">
+                                        @if($snapshotCount > 0)
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                                <i class="ri-database-2-line me-1"></i>{{ number_format($snapshotCount) }} SKU
+                                            </span>
+                                        @else
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                                                <i class="ri-upload-cloud-line me-1"></i>Belum Upload
+                                            </span>
+                                        @endif
+                                    </a>
+                                </td>
+                                <td>
                                     <span class="badge bg-light text-dark border">
                                         {{ $session->sweep_headers_count ?? 0 }} Titik
                                     </span>
@@ -72,34 +89,50 @@
                                     @endif
                                 </td>
                                 <td class="text-end pe-4">
-                                    <div class="btn-group">
+                                    <div class="d-inline-flex align-items-center gap-1">
                                         @if($session->status == 'DRAFT')
+                                            <a href="{{ route('sob.sessions.upload', $session->id) }}" class="btn btn-outline-primary btn-sm" title="Upload Target Produk & On-Hand Sistem">
+                                                <i class="ri-upload-2-line"></i> {{ $snapshotCount > 0 ? 'Re-Upload' : 'Upload On-Hand' }}
+                                            </a>
                                             <form action="{{ route('sob.sessions.start', $session->id) }}" method="POST" class="d-inline">
                                                 @csrf
-                                                <button type="submit" class="btn btn-outline-success btn-sm me-1" title="Aktifkan Sesi">
+                                                <button type="submit"
+                                                    class="btn btn-outline-success btn-sm"
+                                                    title="Aktifkan Sesi"
+                                                    @if($snapshotCount === 0) onclick="return confirm('Data produk on-hand belum di-upload. Yakin tetap mengaktifkan sesi ini?')" @endif>
                                                     <i class="ri-play-line"></i> Mulai
                                                 </button>
                                             </form>
                                         @elseif($session->status == 'ACTIVE')
+                                            <a href="{{ route('sob.sessions.upload', $session->id) }}" class="btn btn-light btn-sm border" title="Lihat Daftar On-Hand">
+                                                <i class="ri-file-list-3-line text-secondary"></i>
+                                            </a>
                                             <form action="{{ route('sob.sessions.close', $session->id) }}" method="POST" class="d-inline">
                                                 @csrf
-                                                <button type="submit" class="btn btn-outline-danger btn-sm me-1" title="Tutup Sesi" onclick="return confirm('Tutup sesi opname ini?')">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" title="Tutup Sesi" onclick="return confirm('Tutup sesi opname ini?')">
                                                     <i class="ri-stop-line"></i> Tutup
                                                 </button>
                                             </form>
+                                        @else
+                                            <a href="{{ route('sob.sessions.upload', $session->id) }}" class="btn btn-light btn-sm border" title="Lihat Daftar On-Hand">
+                                                <i class="ri-file-list-3-line text-secondary"></i>
+                                            </a>
                                         @endif
-                                        <a href="{{ route('sob.sweep_headers.index', ['session_id' => $session->id]) }}" class="btn btn-light btn-sm border me-1" title="Pantau Sisir">
+                                        <a href="{{ route('sob.sweep_headers.index', ['session_id' => $session->id]) }}" class="btn btn-light btn-sm border" title="Pantau Sisir">
                                             <i class="ri-radar-line text-primary"></i>
                                         </a>
-                                        <a href="{{ route('sob.tag_results.index', ['session_id' => $session->id]) }}" class="btn btn-light btn-sm border me-1" title="Komparasi A/B">
+                                        <a href="{{ route('sob.tag_results.index', ['session_id' => $session->id]) }}" class="btn btn-light btn-sm border" title="Komparasi A/B">
                                             <i class="ri-compare-arrows-line text-info"></i>
+                                        </a>
+                                        <a href="{{ route('sob.reconciliations.index', ['session_id' => $session->id]) }}" class="btn btn-light btn-sm border" title="Rekonsiliasi Stok">
+                                            <i class="ri-file-chart-line text-success"></i>
                                         </a>
                                     </div>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="8" class="text-center py-5 text-muted">
+                                <td colspan="9" class="text-center py-5 text-muted">
                                     <i class="ri-inbox-line fs-2 d-block mb-2 text-secondary"></i>
                                     Belum ada sesi opname cabang. Silakan klik tombol <b>Buat Sesi Baru</b>.
                                 </td>
@@ -130,7 +163,7 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label fw-semibold small">Kode Cabang <span class="text-danger">*</span></label>
-                        <input type="text" name="branch_code" class="form-control text-uppercase" placeholder="Contoh: CAB-BDG / CAB-01" required>
+                        <input type="text" name="branch_code" class="form-control text-uppercase" placeholder="Contoh: CAB-BDG / COGBGK" required>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold small">Nama Sesi <span class="text-danger">*</span></label>

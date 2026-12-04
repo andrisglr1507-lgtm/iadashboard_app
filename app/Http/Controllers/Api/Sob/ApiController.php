@@ -10,6 +10,7 @@ use App\Models\SobAssignment;
 use App\Models\SobSweepHeader;
 use App\Models\SobSweepCount;
 use App\Models\SobTagResult;
+use App\Models\SobStockSnapshot;
 use Illuminate\Support\Facades\DB;
 
 class ApiController extends Controller
@@ -23,6 +24,33 @@ class ApiController extends Controller
         return response()->json([
             'success' => true,
             'data' => $sessions
+        ]);
+    }
+
+    public function snapshotProducts(Request $request, $sessionId)
+    {
+        $products = SobStockSnapshot::with('product')
+            ->where('session_id', $sessionId)
+            ->orderBy('no_urut', 'asc')
+            ->orderBy('id', 'asc')
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'id' => $item->id,
+                    'session_id' => $item->session_id,
+                    'no_urut' => $item->no_urut,
+                    'product_id' => $item->product_id,
+                    'product_name' => $item->product_name ?? ($item->product->sku_name ?? null),
+                    'uom' => $item->uom ?: ($item->product->uom ?? 1),
+                    'barcode' => $item->product->barcode ?? null,
+                    'carton_code' => $item->product->carton_code ?? null,
+                    'system_qty' => $item->system_qty,
+                ];
+            });
+
+        return response()->json([
+            'success' => true,
+            'data' => $products,
         ]);
     }
 

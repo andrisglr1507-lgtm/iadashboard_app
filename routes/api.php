@@ -43,6 +43,7 @@ Route::middleware('auth:sanctum')->group(function () {
     // SOB (Stock Opname Branch) API Routes
     Route::prefix('sob')->group(function () {
         Route::get('/sessions/active', [\App\Http\Controllers\Api\Sob\ApiController::class, 'activeSessions']);
+        Route::get('/sessions/{sessionId}/products', [\App\Http\Controllers\Api\Sob\ApiController::class, 'snapshotProducts']);
         Route::get('/zones', [\App\Http\Controllers\Api\Sob\ApiController::class, 'zones']);
         Route::get('/my-assignments', [\App\Http\Controllers\Api\Sob\ApiController::class, 'myAssignments']);
         Route::post('/submit-count', [\App\Http\Controllers\Api\Sob\ApiController::class, 'submitCount']);
