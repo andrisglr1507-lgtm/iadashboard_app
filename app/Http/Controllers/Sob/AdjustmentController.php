@@ -53,9 +53,10 @@ class AdjustmentController extends Controller
                 ->selectRaw("COUNT(*) as total_docs, COALESCE(SUM(CASE WHEN effect = 'MINUS' THEN qty ELSE 0 END), 0) as total_minus, COALESCE(SUM(CASE WHEN effect = 'PLUS' THEN qty ELSE 0 END), 0) as total_plus")
                 ->first();
 
-            $snapshotProducts = SobStockSnapshot::where('session_id', $activeSessionId)
+            $snapshotProducts = SobStockSnapshot::with('product')
+                ->where('session_id', $activeSessionId)
                 ->orderBy('no_urut', 'asc')
-                ->get(['product_id', 'product_name', 'no_urut']);
+                ->get();
         }
 
         $categories = SobStockAdjustment::CATEGORIES;

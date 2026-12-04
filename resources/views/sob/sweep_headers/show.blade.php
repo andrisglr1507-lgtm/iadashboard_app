@@ -40,7 +40,7 @@
                         @forelse($header->tagResults as $tr)
                             <tr>
                                 <td class="ps-4">
-                                    <div class="fw-bold text-dark">{{ $tr->product->product_name ?? $tr->product_id }}</div>
+                                    <div class="fw-bold text-dark">{{ $tr->product->sku_name ?? $tr->product_id }}</div>
                                     <small class="text-muted font-monospace">SKU: {{ $tr->product_id }}</small>
                                 </td>
                                 <td><span class="badge bg-light text-dark border">{{ $tr->stock_condition }}</span></td>

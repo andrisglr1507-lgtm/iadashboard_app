@@ -196,7 +196,7 @@
                         <input type="text" name="product_id" list="snapshotSkuList" class="form-control font-monospace" placeholder="Ketik atau pilih SKU dari snapshot..." required>
                         <datalist id="snapshotSkuList">
                             @foreach($snapshotProducts as $sp)
-                                <option value="{{ $sp->product_id }}">#{{ $sp->no_urut }} - {{ $sp->product_name ?? $sp->product_id }}</option>
+                                <option value="{{ $sp->product_id }}">#{{ $sp->no_urut }} - {{ $sp->product->sku_name ?? $sp->product_id }}</option>
                             @endforeach
                         </datalist>
                     </div>

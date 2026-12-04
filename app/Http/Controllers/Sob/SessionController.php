@@ -90,10 +90,8 @@ class SessionController extends Controller
             'records' => 'required|array|min:1',
             'records.*.product_id' => 'required|string|max:50',
             'records.*.no_urut' => 'nullable|integer',
-            'records.*.product_name' => 'nullable|string|max:255',
             'records.*.system_qty' => 'required|numeric',
             'records.*.cogs_unit_price' => 'nullable|numeric',
-            'records.*.uom' => 'nullable|integer',
         ]);
 
         $records = $request->input('records');
@@ -102,12 +100,21 @@ class SessionController extends Controller
             ->map(fn($sku) => strtoupper(trim((string)$sku)))
             ->filter()
             ->unique()
-            ->values()
-            ->toArray();
+            ->values();
 
-        $masterProducts = Product::whereIn('sku_code', $uploadedSkus)
+        // Validasi ke tabel products (single source of truth untuk nama produk & UOM)
+        $masterProducts = Product::whereIn('sku_code', $uploadedSkus->toArray())
             ->get()
             ->keyBy(fn($p) => strtoupper(trim($p->sku_code)));
+
+        $missingProducts = $uploadedSkus->reject(fn($sku) => isset($masterProducts[$sku]))->values()->toArray();
+        if (!empty($missingProducts)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengupload! Terdapat ' . count($missingProducts) . ' Kode Produk (SKU) yang belum terdaftar di tabel Products. Silakan sync/tambahkan terlebih dahulu.',
+                'missing_products' => $missingProducts,
+            ], 400);
+        }
 
         // Gabungkan jika ada SKU duplikat dalam file Excel agar 1 SKU unik per sesi
         $aggregated = [];
@@ -115,42 +122,31 @@ class SessionController extends Controller
         $now = now();
 
         foreach ($records as $record) {
-            $sku = trim((string)($record['product_id'] ?? ''));
-            if ($sku === '') {
+            $rawSku = trim((string)($record['product_id'] ?? ''));
+            if ($rawSku === '') {
                 continue;
             }
 
-            $skuKey = strtoupper($sku);
-            $master = $masterProducts[$skuKey] ?? null;
+            $skuKey = strtoupper($rawSku);
+            $master = $masterProducts[$skuKey];
 
             $noUrut = !empty($record['no_urut']) && (int)$record['no_urut'] > 0
                 ? (int)$record['no_urut']
                 : $urutSequence;
             $qty = (int) round((float)($record['system_qty'] ?? 0));
             $price = isset($record['cogs_unit_price']) ? (float)$record['cogs_unit_price'] : 0.0;
-            $name = !empty($record['product_name'])
-                ? trim((string)$record['product_name'])
-                : ($master->sku_name ?? null);
-            $uom = !empty($record['uom']) && (int)$record['uom'] > 0
-                ? (int)$record['uom']
-                : ((int)($master->uom ?? 1) ?: 1);
 
             if (isset($aggregated[$skuKey])) {
                 $aggregated[$skuKey]['system_qty'] += $qty;
                 if ($price > 0) {
                     $aggregated[$skuKey]['cogs_unit_price'] = $price;
                 }
-                if (empty($aggregated[$skuKey]['product_name']) && $name) {
-                    $aggregated[$skuKey]['product_name'] = $name;
-                }
             } else {
                 $aggregated[$skuKey] = [
                     'session_id' => $session->id,
                     'branch_code' => $session->branch_code,
                     'no_urut' => $noUrut,
-                    'product_id' => $sku,
-                    'product_name' => $name,
-                    'uom' => $uom,
+                    'product_id' => $master->sku_code,
                     'system_qty' => $qty,
                     'cogs_unit_price' => $price,
                     'snapshot_at' => $now,
@@ -197,9 +193,9 @@ class SessionController extends Controller
         $callback = function () {
             $file = fopen('php://output', 'w');
             fprintf($file, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($file, ['no_urut', 'kode_produk', 'nama_produk', 'stock_system', 'harga', 'uom']);
-            fputcsv($file, [1, '01-001B', 'DJ PUDING YOGURT PACK 10X15', 120, 54545.45, 10]);
-            fputcsv($file, [2, '01-002A', 'CONTOH PRODUK CABANG', 48, 12500, 24]);
+            fputcsv($file, ['no_urut', 'kode_produk', 'stock_system', 'harga']);
+            fputcsv($file, [1, '01-001B', 120, 54545.45]);
+            fputcsv($file, [2, '01-001BB', 48, 12500]);
             fclose($file);
         };
 

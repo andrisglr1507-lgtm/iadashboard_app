@@ -54,7 +54,6 @@ class ReconciliationController extends Controller
             'total_short' => 0,
             'total_diff_value' => 0,
         ];
-        $snapshotNames = [];
         $adjustmentsByProduct = collect();
 
         if ($activeSessionId) {
@@ -71,11 +70,6 @@ class ReconciliationController extends Controller
             $pageProductIds = $reconciliations->pluck('product_id')->toArray();
 
             if (!empty($pageProductIds)) {
-                $snapshotNames = SobStockSnapshot::where('session_id', $activeSessionId)
-                    ->whereIn('product_id', $pageProductIds)
-                    ->pluck('product_name', 'product_id')
-                    ->toArray();
-
                 $adjustmentsByProduct = SobStockAdjustment::where('session_id', $activeSessionId)
                     ->whereIn('product_id', $pageProductIds)
                     ->get()
@@ -91,7 +85,6 @@ class ReconciliationController extends Controller
             'filterVariance',
             'search',
             'summary',
-            'snapshotNames',
             'adjustmentsByProduct'
         ));
     }

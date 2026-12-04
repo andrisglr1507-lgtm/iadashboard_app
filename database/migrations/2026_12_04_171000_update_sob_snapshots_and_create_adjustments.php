@@ -7,20 +7,15 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Update sob_stock_snapshots, sob_reconciliations, and create sob_stock_adjustments.
+     * Add no_urut to sob_stock_snapshots, add breakdown columns to sob_reconciliations,
+     * and create sob_stock_adjustments.
      */
     public function up(): void
     {
-        // 1. Lengkapi tabel sob_stock_snapshots dengan no_urut, product_name, dan uom
+        // 1. Lengkapi tabel sob_stock_snapshots dengan no_urut (nama & uom ambil dari tabel products)
         Schema::table('sob_stock_snapshots', function (Blueprint $table) {
             if (!Schema::hasColumn('sob_stock_snapshots', 'no_urut')) {
                 $table->integer('no_urut')->default(0)->after('branch_code');
-            }
-            if (!Schema::hasColumn('sob_stock_snapshots', 'product_name')) {
-                $table->string('product_name', 255)->nullable()->after('product_id');
-            }
-            if (!Schema::hasColumn('sob_stock_snapshots', 'uom')) {
-                $table->integer('uom')->default(1)->after('product_name');
             }
             $table->index(['session_id', 'no_urut'], 'idx_sob_snapshot_session_urut');
             $table->index(['session_id', 'product_id'], 'idx_sob_snapshot_session_product');
@@ -82,11 +77,8 @@ return new class extends Migration
         Schema::table('sob_stock_snapshots', function (Blueprint $table) {
             $table->dropIndex('idx_sob_snapshot_session_urut');
             $table->dropIndex('idx_sob_snapshot_session_product');
-            $cols = ['no_urut', 'product_name', 'uom'];
-            foreach ($cols as $col) {
-                if (Schema::hasColumn('sob_stock_snapshots', $col)) {
-                    $table->dropColumn($col);
-                }
+            if (Schema::hasColumn('sob_stock_snapshots', 'no_urut')) {
+                $table->dropColumn('no_urut');
             }
         });
     }

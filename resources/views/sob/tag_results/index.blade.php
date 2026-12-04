@@ -71,7 +71,7 @@
                                 <td class="ps-4 font-monospace fw-bold text-dark">{{ $r->tag_number }}</td>
                                 <td><span class="badge bg-light text-dark border">{{ $r->header->zone->zone_name ?? '-' }}</span></td>
                                 <td>
-                                    <div class="fw-semibold text-dark">{{ $r->product->product_name ?? $r->product_id }}</div>
+                                    <div class="fw-semibold text-dark">{{ $r->product->sku_name ?? $r->product_id }}</div>
                                     <small class="text-muted font-monospace">{{ $r->product_id }}</small>
                                 </td>
                                 <td class="text-center fw-bold text-primary">{{ $r->team_a_qty ?? '-' }}</td>
@@ -113,7 +113,7 @@
                                                         </div>
                                                         <div class="modal-body">
                                                             <p class="small text-muted mb-3">
-                                                                Barang: <b>{{ $r->product->product_name ?? $r->product_id }}</b><br>
+                                                                Barang: <b>{{ $r->product->sku_name ?? $r->product_id }}</b><br>
                                                                 Hitungan Team A: <b>{{ $r->team_a_qty }} Pcs</b> vs Team B: <b>{{ $r->team_b_qty }} Pcs</b>.
                                                             </p>
                                                             <div class="mb-3">

@@ -21,7 +21,7 @@ class SobTagResult extends Model
 
     public function product()
     {
-        return $this->belongsTo(Product::class, 'product_id', 'id_product');
+        return $this->belongsTo(Product::class, 'product_id', 'sku_code');
     }
 
     public function recountedByUser()

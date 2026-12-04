@@ -150,7 +150,7 @@
                                     {{ $rec->no_urut < 999999 ? $rec->no_urut : '-' }}
                                 </td>
                                 <td class="font-monospace fw-bold text-dark">{{ $rec->product_id }}</td>
-                                <td>{{ $snapshotNames[$rec->product_id] ?? ($rec->product->sku_name ?? '-') }}</td>
+                                <td>{{ $rec->product->sku_name ?? '-' }}</td>
                                 <td class="text-center fw-semibold text-dark">{{ number_format($rec->raw_physical_qty) }}</td>
                                 <td class="text-center font-monospace">
                                     @if($rec->minus_adjustment_qty > 0)

@@ -69,7 +69,7 @@
                 <div class="card-body">
                     <p class="small text-muted mb-3">
                         Upload file Excel (<code>.xlsx</code>, <code>.xls</code>) atau <code>.csv</code> dengan baris pertama sebagai header kolom.
-                        Mengunggah ulang saat status masih <b>DRAFT</b> akan mengganti data snapshot sesi ini.
+                        Nama produk, packname, dan UOM otomatis diambil dari tabel master <code>products</code> berdasarkan <code>kode_produk</code>.
                     </p>
                     <table class="table table-sm table-bordered small mb-3">
                         <thead class="table-light">
@@ -88,20 +88,12 @@
                                 <td>Kode Produk, Product ID, SKU, SKU Code, ID Produk</td>
                             </tr>
                             <tr>
-                                <td><code>nama_produk</code></td>
-                                <td>Nama Produk, SKU Name, Nama Barang <span class="text-muted">(opsional)</span></td>
-                            </tr>
-                            <tr>
                                 <td><code>stock_system</code> <span class="text-danger">*</span></td>
                                 <td>Stock System, Stok Sistem, On Hand, Qty System, Stock</td>
                             </tr>
                             <tr>
                                 <td><code>harga</code></td>
-                                <td>Harga, Price, Harga Satuan, COGS <span class="text-muted">(opsional)</span></td>
-                            </tr>
-                            <tr>
-                                <td><code>uom</code></td>
-                                <td>UOM, Isi, Konversi <span class="text-muted">(opsional, default 1)</span></td>
+                                <td>Harga, Price, Harga Satuan, COGS <span class="text-muted">(opsional, default 0)</span></td>
                             </tr>
                         </tbody>
                     </table>
@@ -155,8 +147,7 @@
                                 <thead class="table-light sticky-top">
                                     <tr>
                                         <th>No Urut</th>
-                                        <th>Kode Produk</th>
-                                        <th>Nama Produk</th>
+                                        <th>Kode Produk (SKU)</th>
                                         <th class="text-end">On-Hand</th>
                                         <th class="text-end">Harga</th>
                                     </tr>
@@ -189,8 +180,8 @@
                         <tr>
                             <th class="ps-4 py-3" style="width: 90px;">No Urut</th>
                             <th>Kode Produk (SKU)</th>
-                            <th>Nama Produk</th>
-                            <th class="text-center">UOM</th>
+                            <th>Nama Produk (Master)</th>
+                            <th class="text-center">Pack / UOM</th>
                             <th class="text-end">On-Hand Sistem</th>
                             <th class="text-end">Harga Satuan</th>
                             <th class="text-end pe-4">Total Nilai</th>
@@ -201,8 +192,12 @@
                             <tr>
                                 <td class="ps-4 fw-bold text-primary font-monospace">{{ $snap->no_urut }}</td>
                                 <td class="fw-bold text-dark font-monospace">{{ $snap->product_id }}</td>
-                                <td>{{ $snap->product_name ?? ($snap->product->sku_name ?? '-') }}</td>
-                                <td class="text-center">{{ $snap->uom ?: ($snap->product->uom ?? 1) }}</td>
+                                <td>{{ $snap->product->sku_name ?? '-' }}</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border">
+                                        {{ $snap->product->packname ?? '-' }} / {{ $snap->product->uom ?? 1 }}
+                                    </span>
+                                </td>
                                 <td class="text-end fw-bold">{{ number_format($snap->system_qty) }}</td>
                                 <td class="text-end font-monospace">Rp {{ number_format($snap->cogs_unit_price, 2, ',', '.') }}</td>
                                 <td class="text-end pe-4 font-monospace fw-semibold">Rp {{ number_format($snap->system_qty * $snap->cogs_unit_price, 2, ',', '.') }}</td>
@@ -251,10 +246,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const headerMap = {
         no_urut: ['no_urut', 'no urut', 'urut', 'no', 'nomor', 'seq'],
         product_id: ['product_id', 'kode_produk', 'kode produk', 'id_product', 'id produk', 'id product', 'sku', 'sku_code', 'kode barang', 'kode_barang'],
-        product_name: ['product_name', 'nama_produk', 'nama produk', 'sku_name', 'nama barang', 'nama_barang', 'deskripsi', 'description'],
         system_qty: ['stock_system', 'stok sistem', 'stok_sistem', 'system_qty', 'on_hand', 'on hand', 'onhand', 'stock', 'stok', 'qty_system', 'qty'],
-        cogs_unit_price: ['harga', 'price', 'harga satuan', 'harga_satuan', 'cogs', 'cogs_unit_price', 'hpp'],
-        uom: ['uom', 'isi', 'konversi']
+        cogs_unit_price: ['harga', 'price', 'harga satuan', 'harga_satuan', 'cogs', 'cogs_unit_price', 'hpp']
     };
 
     btnSelectFile.addEventListener('click', (e) => {
@@ -389,10 +382,8 @@ document.addEventListener('DOMContentLoaded', function () {
                     const rec = {
                         no_urut: indices.no_urut !== undefined ? (parseInt(row[indices.no_urut]) || seq) : seq,
                         product_id: pid.toString().trim(),
-                        product_name: indices.product_name !== undefined && row[indices.product_name] ? row[indices.product_name].toString().trim() : null,
                         system_qty: parseNumberSafe(rawQty),
-                        cogs_unit_price: indices.cogs_unit_price !== undefined ? parseNumberSafe(row[indices.cogs_unit_price]) : 0,
-                        uom: indices.uom !== undefined ? (parseInt(row[indices.uom]) || 1) : 1,
+                        cogs_unit_price: indices.cogs_unit_price !== undefined ? parseNumberSafe(row[indices.cogs_unit_price]) : 0
                     };
 
                     parsedRecords.push(rec);
@@ -401,7 +392,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         tr.innerHTML = `
                             <td class="font-monospace fw-bold">${rec.no_urut}</td>
                             <td class="font-monospace">${escapeHtml(rec.product_id)}</td>
-                            <td>${escapeHtml(rec.product_name || '-')}</td>
                             <td class="text-end fw-bold">${rec.system_qty}</td>
                             <td class="text-end">${rec.cogs_unit_price.toLocaleString('id-ID')}</td>
                         `;
@@ -446,6 +436,15 @@ document.addEventListener('DOMContentLoaded', function () {
             if (data.success) {
                 showAlert(data.message, 'success');
                 setTimeout(() => window.location.reload(), 1200);
+            } else if (data.missing_products && data.missing_products.length > 0) {
+                let msg = `<strong>${escapeHtml(data.message)}</strong><ul class="mt-2 mb-0 ps-3" style="max-height:150px;overflow:auto;">`;
+                data.missing_products.forEach(sku => {
+                    msg += `<li class="font-monospace">${escapeHtml(sku)}</li>`;
+                });
+                msg += '</ul>';
+                showAlert(msg, 'error');
+                btnSubmitUpload.disabled = false;
+                btnSubmitUpload.innerHTML = origHtml;
             } else {
                 throw new Error(data.message || 'Gagal menyimpan data on-hand.');
             }
