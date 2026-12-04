@@ -105,41 +105,84 @@
             </div>
         </div>
 
-        <!-- Area Upload & Preview -->
+        <!-- Area Upload & Paste Excel -->
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm rounded-3 h-100">
-                <div class="card-header bg-white border-bottom py-3">
-                    <h6 class="mb-0 fw-bold text-dark"><i class="ri-upload-cloud-2-line text-primary me-2"></i>Upload Berkas Excel / CSV</h6>
+                <div class="card-header bg-white border-bottom pt-3 pb-0">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="mb-0 fw-bold text-dark"><i class="ri-upload-cloud-2-line text-primary me-2"></i>Input Data On-Hand</h6>
+                    </div>
+                    <ul class="nav nav-tabs card-header-tabs" id="uploadModeTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active small fw-semibold" id="tab-file-btn" data-bs-toggle="tab" data-bs-target="#tab-file" type="button" role="tab">
+                                <i class="ri-file-excel-2-line me-1 text-success"></i>Upload File (.xlsx / .csv)
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link small fw-semibold" id="tab-paste-btn" data-bs-toggle="tab" data-bs-target="#tab-paste" type="button" role="tab">
+                                <i class="ri-clipboard-line me-1 text-primary"></i>Paste dari Excel (Ctrl+V)
+                            </button>
+                        </li>
+                    </ul>
                 </div>
                 <div class="card-body">
-                    <div id="dropZone" class="border border-2 border-dashed rounded-3 p-4 text-center bg-light" style="cursor: pointer;">
-                        <i class="ri-file-excel-2-line fs-1 text-success d-block mb-2"></i>
-                        <p class="fw-semibold text-dark mb-1">Klik atau seret file Excel / CSV ke area ini</p>
-                        <p class="small text-muted mb-3">Mendukung format .xlsx, .xls, .csv</p>
-                        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="d-none">
-                        <button type="button" id="btnSelectFile" class="btn btn-primary btn-sm">
-                            <i class="ri-folder-open-line me-1"></i>Pilih File
-                        </button>
-                    </div>
+                    <div class="tab-content">
+                        <!-- Tab 1: Upload File -->
+                        <div class="tab-pane fade show active" id="tab-file" role="tabpanel">
+                            <div id="dropZone" class="border border-2 border-dashed rounded-3 p-4 text-center bg-light" style="cursor: pointer;">
+                                <i class="ri-file-excel-2-line fs-1 text-success d-block mb-2"></i>
+                                <p class="fw-semibold text-dark mb-1">Klik atau seret file Excel / CSV ke area ini</p>
+                                <p class="small text-muted mb-3">Mendukung format .xlsx, .xls, .csv</p>
+                                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" class="d-none">
+                                <button type="button" id="btnSelectFile" class="btn btn-primary btn-sm">
+                                    <i class="ri-folder-open-line me-1"></i>Pilih File
+                                </button>
+                            </div>
 
-                    <div id="fileInfo" class="d-none align-items-center justify-content-between p-3 mt-3 bg-light border rounded-3">
-                        <div class="d-flex align-items-center gap-2">
-                            <i class="ri-file-excel-line fs-4 text-success"></i>
-                            <div>
-                                <div id="fileName" class="fw-semibold small text-dark">-</div>
-                                <div id="fileSize" class="text-muted" style="font-size: 0.75rem;">0 KB</div>
+                            <div id="fileInfo" class="d-none align-items-center justify-content-between p-3 mt-3 bg-light border rounded-3">
+                                <div class="d-flex align-items-center gap-2">
+                                    <i class="ri-file-excel-line fs-4 text-success"></i>
+                                    <div>
+                                        <div id="fileName" class="fw-semibold small text-dark">-</div>
+                                        <div id="fileSize" class="text-muted" style="font-size: 0.75rem;">0 KB</div>
+                                    </div>
+                                </div>
+                                <button type="button" id="btnRemoveFile" class="btn btn-outline-danger btn-sm">
+                                    <i class="ri-close-line"></i> Ganti File
+                                </button>
                             </div>
                         </div>
-                        <button type="button" id="btnRemoveFile" class="btn btn-outline-danger btn-sm">
-                            <i class="ri-close-line"></i> Ganti File
-                        </button>
+
+                        <!-- Tab 2: Paste Langsung dari Excel -->
+                        <div class="tab-pane fade" id="tab-paste" role="tabpanel">
+                            <div class="mb-2 d-flex justify-content-between align-items-center flex-wrap gap-1">
+                                <label for="pasteInput" class="form-label small fw-semibold text-dark mb-0">
+                                    Copy tabel di Excel (<code>Ctrl+C</code>), lalu Paste (<code>Ctrl+V</code>) di kotak bawah:
+                                </label>
+                                <button type="button" id="btnClearPaste" class="btn btn-outline-secondary btn-sm py-0 px-2" style="font-size: 0.75rem;">
+                                    <i class="ri-eraser-line me-1"></i>Bersihkan
+                                </button>
+                            </div>
+                            <textarea id="pasteInput" rows="5" class="form-control font-monospace small" placeholder="Contoh copy-paste dari Excel (bisa dengan header atau langsung datanya):&#10;no_urut&#9;kode_produk&#9;stock_system&#9;harga&#10;1&#9;01-001B&#9;120&#9;54545&#10;2&#9;01-001BB&#9;48&#9;12500"></textarea>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span class="text-muted" style="font-size: 0.75rem;">
+                                    Mendukung copy-paste <b>dengan header</b> maupun <b>tanpa header</b> (urutan: <code>No Urut | Kode Produk | On-Hand | Harga</code> atau <code>Kode Produk | On-Hand | Harga</code>).
+                                </span>
+                                <button type="button" id="btnParsePaste" class="btn btn-outline-primary btn-sm flex-shrink-0 ms-2">
+                                    <i class="ri-magic-line me-1"></i>Deteksi Data
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     <div id="uploadAlert" class="alert d-none mt-3 small mb-0"></div>
 
                     <div id="previewContainer" class="d-none mt-3">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="fw-semibold small text-dark">Preview Data (10 Baris Pertama)</span>
+                        <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+                            <div>
+                                <span class="fw-semibold small text-dark">Preview Data (15 Baris Pertama)</span>
+                                <span id="detectModeBadge" class="badge bg-info-subtle text-info border border-info-subtle ms-1"></span>
+                            </div>
                             <span id="rowCountSummary" class="badge bg-primary-subtle text-primary border border-primary-subtle">0 baris</span>
                         </div>
                         <div class="table-responsive border rounded-2" style="max-height: 260px;">
@@ -239,7 +282,11 @@ document.addEventListener('DOMContentLoaded', function () {
     const previewContainer = document.getElementById('previewContainer');
     const previewBody = document.getElementById('previewBody');
     const rowCountSummary = document.getElementById('rowCountSummary');
+    const detectModeBadge = document.getElementById('detectModeBadge');
     const btnSubmitUpload = document.getElementById('btnSubmitUpload');
+    const pasteInput = document.getElementById('pasteInput');
+    const btnParsePaste = document.getElementById('btnParsePaste');
+    const btnClearPaste = document.getElementById('btnClearPaste');
 
     let parsedRecords = [];
 
@@ -272,6 +319,31 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     btnRemoveFile.addEventListener('click', () => resetState(true));
+
+    // Reset preview saat berpindah tab agar tidak tertukar
+    document.querySelectorAll('#uploadModeTabs button[data-bs-toggle="tab"]').forEach(tabBtn => {
+        tabBtn.addEventListener('shown.bs.tab', () => {
+            showAlert('', '');
+            previewContainer.classList.add('d-none');
+            previewBody.innerHTML = '';
+            parsedRecords = [];
+            if (tabBtn.id === 'tab-paste-btn' && pasteInput.value.trim() !== '') {
+                parsePastedText(pasteInput.value);
+            }
+        });
+    });
+
+    pasteInput.addEventListener('paste', () => {
+        setTimeout(() => parsePastedText(pasteInput.value), 20);
+    });
+    btnParsePaste.addEventListener('click', () => parsePastedText(pasteInput.value));
+    btnClearPaste.addEventListener('click', () => {
+        pasteInput.value = '';
+        showAlert('', '');
+        previewContainer.classList.add('d-none');
+        previewBody.innerHTML = '';
+        parsedRecords = [];
+    });
 
     function showAlert(msg, type) {
         if (!msg) {
@@ -318,6 +390,14 @@ document.addEventListener('DOMContentLoaded', function () {
         return isNaN(num) ? 0 : num;
     }
 
+    function isNumericLike(val) {
+        if (typeof val === 'number') return true;
+        if (val === null || val === undefined) return false;
+        const s = val.toString().trim();
+        if (s === '') return false;
+        return /^[Rp\s.,0-9-]+$/i.test(s) && /\d/.test(s);
+    }
+
     function mapHeaders(headers) {
         const indices = {};
         headers.forEach((h, idx) => {
@@ -336,6 +416,109 @@ document.addEventListener('DOMContentLoaded', function () {
     function escapeHtml(text) {
         const map = {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'};
         return String(text ?? '').replace(/[&<>"']/g, m => map[m]);
+    }
+
+    function processRows(rows, allowHeaderless) {
+        const cleanRows = rows.filter(r => Array.isArray(r) && r.some(c => c !== null && c !== undefined && String(c).trim() !== ''));
+        if (cleanRows.length === 0) {
+            throw new Error('Tidak ada data yang ditemukan.');
+        }
+
+        let indices = mapHeaders(cleanRows[0]);
+        let startIdx = 1;
+        let detectLabel = 'Header terdeteksi otomatis';
+
+        if (indices.product_id === undefined || indices.system_qty === undefined) {
+            if (!allowHeaderless) {
+                if (indices.product_id === undefined) {
+                    throw new Error("Kolom 'kode_produk' / 'product_id' / 'SKU' tidak ditemukan di header file.");
+                }
+                throw new Error("Kolom 'stock_system' / 'on_hand' tidak ditemukan di header file.");
+            }
+
+            // Fallback untuk Paste langsung tanpa baris header
+            const firstRow = cleanRows[0];
+            if (firstRow.length >= 4 && /^\d+$/.test(String(firstRow[0] ?? '').trim()) && isNumericLike(firstRow[2])) {
+                indices = { no_urut: 0, product_id: 1, system_qty: 2, cogs_unit_price: 3 };
+                startIdx = 0;
+                detectLabel = 'Tanpa Header (Urut | SKU | On-Hand | Harga)';
+            } else if (firstRow.length >= 2 && isNumericLike(firstRow[1])) {
+                indices = { product_id: 0, system_qty: 1 };
+                if (firstRow.length >= 3 && isNumericLike(firstRow[2])) {
+                    indices.cogs_unit_price = 2;
+                }
+                startIdx = 0;
+                detectLabel = 'Tanpa Header (SKU | On-Hand' + (indices.cogs_unit_price !== undefined ? ' | Harga' : '') + ')';
+            } else {
+                throw new Error("Format paste tidak dikenali. Sertakan baris header (kode_produk, stock_system) atau paste kolom berurutan: No Urut | Kode Produk | On-Hand | Harga.");
+            }
+        }
+
+        const dataRows = cleanRows.slice(startIdx);
+        if (dataRows.length === 0) {
+            throw new Error('Header ditemukan, namun belum ada baris datanya.');
+        }
+
+        parsedRecords = [];
+        previewBody.innerHTML = '';
+        let seq = 1;
+
+        dataRows.forEach((row) => {
+            const pid = row[indices.product_id];
+            const rawQty = row[indices.system_qty];
+            if (pid === undefined || pid === null || String(pid).trim() === '' || rawQty === undefined || rawQty === null || String(rawQty).trim() === '') {
+                return;
+            }
+
+            const rec = {
+                no_urut: indices.no_urut !== undefined ? (parseInt(row[indices.no_urut]) || seq) : seq,
+                product_id: pid.toString().trim(),
+                system_qty: parseNumberSafe(rawQty),
+                cogs_unit_price: indices.cogs_unit_price !== undefined ? parseNumberSafe(row[indices.cogs_unit_price]) : 0
+            };
+
+            parsedRecords.push(rec);
+            if (parsedRecords.length <= 15) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="font-monospace fw-bold">${rec.no_urut}</td>
+                    <td class="font-monospace">${escapeHtml(rec.product_id)}</td>
+                    <td class="text-end fw-bold">${rec.system_qty.toLocaleString('id-ID')}</td>
+                    <td class="text-end">${rec.cogs_unit_price.toLocaleString('id-ID')}</td>
+                `;
+                previewBody.appendChild(tr);
+            }
+            seq++;
+        });
+
+        if (parsedRecords.length === 0) {
+            throw new Error('Tidak ada baris valid yang ditemukan.');
+        }
+
+        detectModeBadge.textContent = detectLabel;
+        rowCountSummary.textContent = `${parsedRecords.length} baris terdeteksi`;
+        previewContainer.classList.remove('d-none');
+    }
+
+    function parsePastedText(rawText) {
+        showAlert('', '');
+        previewContainer.classList.add('d-none');
+        previewBody.innerHTML = '';
+        parsedRecords = [];
+
+        const trimmed = (rawText || '').trim();
+        if (!trimmed) {
+            return;
+        }
+
+        try {
+            const lines = trimmed.split(/\r?\n/).filter(l => l.trim() !== '');
+            const delimiter = trimmed.includes('\t') ? '\t' : (trimmed.includes(';') ? ';' : ',');
+            const rows = lines.map(line => line.split(delimiter).map(cell => cell.replace(/^"|"$/g, '').trim()));
+            processRows(rows, true);
+        } catch (err) {
+            showAlert(err.message || 'Gagal membaca data yang di-paste.', 'error');
+        }
     }
 
     function handleFileSelect() {
@@ -361,51 +544,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     throw new Error('File kosong atau hanya berisi baris header.');
                 }
 
-                const indices = mapHeaders(rows[0]);
-                if (indices.product_id === undefined) {
-                    throw new Error("Kolom 'kode_produk' / 'product_id' / 'SKU' tidak ditemukan di header file.");
-                }
-                if (indices.system_qty === undefined) {
-                    throw new Error("Kolom 'stock_system' / 'on_hand' tidak ditemukan di header file.");
-                }
-
-                parsedRecords = [];
-                previewBody.innerHTML = '';
-                let seq = 1;
-
-                rows.slice(1).forEach((row) => {
-                    if (!row || row.length === 0 || row.every(c => c === null || c === undefined || c === '')) return;
-                    const pid = row[indices.product_id];
-                    const rawQty = row[indices.system_qty];
-                    if (!pid || rawQty === undefined || rawQty === null || rawQty === '') return;
-
-                    const rec = {
-                        no_urut: indices.no_urut !== undefined ? (parseInt(row[indices.no_urut]) || seq) : seq,
-                        product_id: pid.toString().trim(),
-                        system_qty: parseNumberSafe(rawQty),
-                        cogs_unit_price: indices.cogs_unit_price !== undefined ? parseNumberSafe(row[indices.cogs_unit_price]) : 0
-                    };
-
-                    parsedRecords.push(rec);
-                    if (parsedRecords.length <= 10) {
-                        const tr = document.createElement('tr');
-                        tr.innerHTML = `
-                            <td class="font-monospace fw-bold">${rec.no_urut}</td>
-                            <td class="font-monospace">${escapeHtml(rec.product_id)}</td>
-                            <td class="text-end fw-bold">${rec.system_qty}</td>
-                            <td class="text-end">${rec.cogs_unit_price.toLocaleString('id-ID')}</td>
-                        `;
-                        previewBody.appendChild(tr);
-                    }
-                    seq++;
-                });
-
-                if (parsedRecords.length === 0) {
-                    throw new Error('Tidak ada baris valid yang ditemukan pada file.');
-                }
-
-                rowCountSummary.textContent = `${parsedRecords.length} baris terdeteksi`;
-                previewContainer.classList.remove('d-none');
+                processRows(rows, false);
             } catch (err) {
                 showAlert(err.message || 'Gagal membaca file Excel.', 'error');
                 resetState(false);
